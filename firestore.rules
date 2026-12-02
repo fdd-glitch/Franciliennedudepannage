@@ -28,6 +28,9 @@ service cloud.firestore {
     match /catalogue/{docId} { allow read: if connecte(); allow write: if admin(); }
     match /reglages/{docId}  { allow read: if connecte(); allow write: if admin(); }
 
+    // Contacts et tableau de suivi des clients.
+    match /clients/{docId}   { allow read, write: if connecte(); }
+
     // Transcriptions et notes : chaque poste crée les siennes, l'admin seul corrige ou supprime.
     match /diagnostics/{docId} {
       allow read:   if admin() || (connecte() && resource.data.auteur == request.auth.token.email);
