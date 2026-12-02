@@ -194,6 +194,7 @@ hr { border:none; border-top:1px solid #CBD5E0; margin:16px 0; }
     .legal-mention { font-size:7.9pt; border:none !important; }
 }
 </style>
+<script src="fdd-config.js"></script>
 </head>
 <body>
 
@@ -377,14 +378,7 @@ forfaitaire de 40 € pour frais de recouvrement.</textarea>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script>
     // Base du site Francilienne du Dépannage (la meme que la console visio et la page assistant).
-    const firebaseConfig = {
-        apiKey: "AIzaSyCf0iuRqrKCIcChJVqrLqm5lj5A4gIHod8",
-        authDomain: "ds-plomberie-visio.firebaseapp.com",
-        projectId: "ds-plomberie-visio",
-        storageBucket: "ds-plomberie-visio.firebasestorage.app",
-        messagingSenderId: "1005022938633",
-        appId: "1:1005022938633:web:c3546559f9a4231bc2dad8"
-    };
+    const firebaseConfig = window.FDD_FIREBASE_CONFIG; // clé dans fdd-config.js (projet fdd-visio)
     firebase.initializeApp(firebaseConfig);
 
     let authPret = false;

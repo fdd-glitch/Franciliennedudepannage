@@ -439,6 +439,7 @@ body.large .wrap{max-width:1500px}
 .recap .devis-corps{max-height:46vh}
 .recap-actions{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
 </style>
+<script src="fdd-config.js"></script>
 </head>
 <body>
 
@@ -700,14 +701,7 @@ body.large .wrap{max-width:1500px}
 /* =========================================================
    CONFIG — À REMPLIR (mêmes valeurs que dans index.html)
    ========================================================= */
-const firebaseConfig = {
-  apiKey: "AIzaSyCf0iuRqrKCIcChJVqrLqm5lj5A4gIHod8",
-  authDomain: "ds-plomberie-visio.firebaseapp.com",
-  projectId: "ds-plomberie-visio",
-  storageBucket: "ds-plomberie-visio.firebasestorage.app",
-  messagingSenderId: "1005022938633",
-  appId: "1:1005022938633:web:c3546559f9a4231bc2dad8"
-};
+const firebaseConfig = window.FDD_FIREBASE_CONFIG; // clé dans fdd-config.js (projet fdd-visio)
 
 const ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },

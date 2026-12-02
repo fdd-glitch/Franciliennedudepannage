@@ -307,6 +307,7 @@ body{font-family:'Red Hat Display',sans-serif;background:var(--ink);color:#fff;m
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
+<script src="fdd-config.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -486,14 +487,7 @@ body{font-family:'Red Hat Display',sans-serif;background:var(--ink);color:#fff;m
 </div>
 
 <script type="module">
-const firebaseConfig = {
-  apiKey: "AIzaSyCf0iuRqrKCIcChJVqrLqm5lj5A4gIHod8",
-  authDomain: "ds-plomberie-visio.firebaseapp.com",
-  projectId: "ds-plomberie-visio",
-  storageBucket: "ds-plomberie-visio.firebasestorage.app",
-  messagingSenderId: "1005022938633",
-  appId: "1:1005022938633:web:c3546559f9a4231bc2dad8"
-};
+const firebaseConfig = window.FDD_FIREBASE_CONFIG; // clé dans fdd-config.js (projet fdd-visio)
 
 const FENETRE_MOTS = 25;
 const MAIL_DEST = 'franciliennedudepannage@gmail.com';
