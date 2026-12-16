@@ -304,6 +304,15 @@ body{font-family:'Red Hat Display',sans-serif;background:var(--ink);color:#fff;m
   .devis-corps{overflow-y:auto;max-height:46vh}
   #px-boutons{max-height:340px;overflow-y:auto}
 }
+
+/* colonne Suivi placee a gauche, bien visible */
+.sv-table .col-suivi{width:240px}
+.sv-table td.col-suivi textarea{color:#ffd9a8}
+.sv-table .col-client{width:180px}
+.sv-table .col-date{width:118px}
+.sv-table .col-court{width:62px}
+.sv-table .col-prix{width:95px}
+.sv-table .col-tech{width:110px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
@@ -1468,6 +1477,7 @@ $('btn-drive-racine').addEventListener('click', driveChoisirRacine);
 const SV_COLS = [
   { k:'nom',          t:'Client',          cls:'col-client' },
   { k:'dateDevis',    t:'Date',            cls:'col-date', date:true },
+  { k:'relance',      t:'Suivi',           cls:'col-suivi' , long:true },
   { k:'deal',         t:'Deal',            sous:'15 %',  cls:'col-court c' },
   { k:'call',         t:'Call',            sous:'100 €', cls:'col-court c' },
   { k:'description',  t:'Description',     long:true },
@@ -1475,7 +1485,6 @@ const SV_COLS = [
   { k:'prix',         t:'Prix',            cls:'col-prix c' },
   { k:'technicien',   t:'Technicien',      cls:'col-tech c' },
   { k:'devisFacture', t:'Devis / Facture', long:true },
-  { k:'relance',      t:'Suivi',           long:true },
   { k:'photos',       t:'Photos',          cls:'col-photos', photos:true }
 ];
 let svTri = 'nom';

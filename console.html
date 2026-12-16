@@ -438,6 +438,15 @@ body.large .wrap{max-width:1500px}
 .recap .sujets{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .recap .devis-corps{max-height:46vh}
 .recap-actions{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
+
+/* colonne Suivi placee a gauche, bien visible */
+.sv-table .col-suivi{width:240px}
+.sv-table td.col-suivi textarea{color:#ffd9a8}
+.sv-table .col-client{width:180px}
+.sv-table .col-date{width:118px}
+.sv-table .col-court{width:62px}
+.sv-table .col-prix{width:95px}
+.sv-table .col-tech{width:110px}
 </style>
 <script src="fdd-config.js"></script>
 </head>
@@ -2762,6 +2771,7 @@ async function majContactDepuisDossier(infos){
 const SV_COLS = [
   { k:'nom',          t:'Client',          cls:'col-client' },
   { k:'dateDevis',    t:'Date',            cls:'col-date', date:true },
+  { k:'relance',      t:'Suivi',           cls:'col-suivi' , long:true },
   { k:'deal',         t:'Deal',            sous:'15 %',  cls:'col-court c' },
   { k:'call',         t:'Call',            sous:'100 €', cls:'col-court c' },
   { k:'description',  t:'Description',     long:true },
@@ -2769,7 +2779,6 @@ const SV_COLS = [
   { k:'prix',         t:'Prix',            cls:'col-prix c' },
   { k:'technicien',   t:'Technicien',      cls:'col-tech c' },
   { k:'devisFacture', t:'Devis / Facture', long:true },
-  { k:'relance',      t:'Suivi',           long:true },
   { k:'photos',       t:'Photos',          cls:'col-photos', photos:true }
 ];
 let svTri = 'nom';   // 'nom' ou 'date'
