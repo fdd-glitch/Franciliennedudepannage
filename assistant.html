@@ -1754,6 +1754,13 @@ function renderSuivi(){
     }).join('') + '<td class="col-sup"><button class="sv-sup" data-sv-sup title="Retirer"><i class="fas fa-xmark"></i></button></td></tr>').join('');
 
   tbl.innerHTML = entete + (lignes || '<tr><td colspan="12" style="padding:16px;color:rgba(255,255,255,.45)">Aucun client. Clique sur « Nouveau client ».</td></tr>');
+  // Postes non administrateurs : seules description, note et suivi se modifient, pas de suppression.
+  if(monEmail !== 'franciliennedudepannage@gmail.com'){
+    tbl.querySelectorAll('[data-ch]').forEach(el => {
+      if(!['description', 'notes', 'relance'].includes(el.dataset.ch)){ el.readOnly = true; el.title = 'Réservé à la console'; el.style.opacity = '.75'; }
+    });
+    tbl.querySelectorAll('[data-sv-sup]').forEach(b => b.remove());
+  }
 
   const ajuster = () => tbl.querySelectorAll('textarea').forEach(t => { t.style.height = 'auto'; t.style.height = Math.max(38, t.scrollHeight) + 'px'; });
   tbl.querySelectorAll('textarea').forEach(t => t.addEventListener('input', ajuster));

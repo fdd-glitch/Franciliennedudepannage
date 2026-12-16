@@ -29,7 +29,18 @@ service cloud.firestore {
     match /reglages/{docId}  { allow read: if connecte(); allow write: if admin(); }
 
     // Contacts et tableau de suivi des clients.
-    match /clients/{docId}   { allow read, write: if connecte(); }
+    // Tout compte connecte lit et ajoute un client. L'admin modifie et supprime tout.
+    // Les autres postes (ex. Kheira) ne modifient que : description, note, suivi,
+    // telephone, email, adresse et pieces jointes. Jamais nom, date, deal, call,
+    // prix, technicien, devis/facture ; jamais de suppression.
+    match /clients/{docId} {
+      allow read, create: if connecte();
+      allow update: if admin() || (connecte() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['description', 'notes', 'relance', 'tel', 'email', 'adresse',
+           'pieces', 'driveFolderId', 'majAtMs', 'relanceAtMs', 'suiviOff']));
+      allow delete: if admin();
+    }
 
     // Transcriptions et notes : chaque poste crée les siennes, l'admin seul corrige ou supprime.
     match /diagnostics/{docId} {
