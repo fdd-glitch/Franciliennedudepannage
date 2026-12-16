@@ -1757,7 +1757,7 @@ function renderSuivi(){
   // Postes non administrateurs : seules description, note et suivi se modifient, pas de suppression.
   if(monEmail !== 'franciliennedudepannage@gmail.com'){
     tbl.querySelectorAll('[data-ch]').forEach(el => {
-      if(!['description', 'notes', 'relance'].includes(el.dataset.ch)){ el.readOnly = true; el.title = 'Réservé à la console'; el.style.opacity = '.75'; }
+      if(!['description', 'notes', 'relance'].includes(el.dataset.ch)){ el.readOnly = true; }
     });
     tbl.querySelectorAll('[data-sv-sup]').forEach(b => b.remove());
   }
