@@ -439,14 +439,21 @@ body.large .wrap{max-width:1500px}
 .recap .devis-corps{max-height:46vh}
 .recap-actions{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
 
-/* colonne Suivi placee a gauche, bien visible */
-.sv-table .col-suivi{width:240px}
+/* colonne Suivi placee a gauche, bien visible ; tableau tenu dans l'ecran */
+.sv-scroll{max-height:74vh;overflow:auto}
+.sv-table{min-width:0;width:100%}
+.sv-scroll{overflow-x:hidden}
+.sv-table thead th,.sv-table tr:first-child th{position:sticky;top:0;z-index:3;background:#16233d}
+.sv-table .col-client{width:150px}
+.sv-table .col-date{width:108px}
+.sv-table .col-suivi{width:190px}
 .sv-table td.col-suivi textarea{color:#ffd9a8}
-.sv-table .col-client{width:180px}
-.sv-table .col-date{width:118px}
-.sv-table .col-court{width:62px}
-.sv-table .col-prix{width:95px}
-.sv-table .col-tech{width:110px}
+.sv-table .col-court{width:50px}
+.sv-table .col-prix{width:80px}
+.sv-table .col-tech{width:95px}
+.sv-table .col-devis{width:120px}
+.sv-table .col-photos{width:50px}
+.sv-table .col-sup{width:30px}
 </style>
 <script src="fdd-config.js"></script>
 </head>
@@ -2778,7 +2785,7 @@ const SV_COLS = [
   { k:'notes',        t:'Note',            long:true },
   { k:'prix',         t:'Prix',            cls:'col-prix c' },
   { k:'technicien',   t:'Technicien',      cls:'col-tech c' },
-  { k:'devisFacture', t:'Devis / Facture', long:true },
+  { k:'devisFacture', t:'Devis / Facture', cls:'col-devis', long:true },
   { k:'photos',       t:'Photos',          cls:'col-photos', photos:true }
 ];
 let svTri = 'nom';   // 'nom' ou 'date'
