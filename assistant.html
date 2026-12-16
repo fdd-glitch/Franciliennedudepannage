@@ -305,20 +305,24 @@ body{font-family:'Red Hat Display',sans-serif;background:var(--ink);color:#fff;m
   #px-boutons{max-height:340px;overflow-y:auto}
 }
 
-/* colonne Suivi placee a gauche, bien visible ; tableau tenu dans l'ecran */
-.sv-scroll{max-height:74vh;overflow:auto}
-.sv-table{min-width:0;width:100%}
-.sv-scroll{overflow-x:hidden}
-.sv-table thead th,.sv-table tr:first-child th{position:sticky;top:0;z-index:3;background:#16233d}
-.sv-table .col-client{width:150px}
+/* tableau de suivi : colonnes selon leur importance, coulisse gauche-droite et haut-bas */
+.sv-scroll{max-height:74vh;overflow:auto;scrollbar-width:auto;scrollbar-color:#e2252b rgba(255,255,255,.08)}
+.sv-scroll::-webkit-scrollbar{height:14px;width:12px}
+.sv-scroll::-webkit-scrollbar-thumb{background:#e2252b;border-radius:7px}
+.sv-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.08)}
+.sv-table{min-width:1410px;width:1410px}
+.sv-table tr:first-child th{position:sticky;top:0;z-index:3;background:#16233d}
+.sv-table .col-client{width:160px}
 .sv-table .col-date{width:108px}
-.sv-table .col-suivi{width:190px}
+.sv-table .col-suivi{width:230px}
 .sv-table td.col-suivi textarea{color:#ffd9a8}
-.sv-table .col-court{width:50px}
-.sv-table .col-prix{width:80px}
-.sv-table .col-tech{width:95px}
-.sv-table .col-devis{width:120px}
-.sv-table .col-photos{width:50px}
+.sv-table .col-court{width:55px}
+.sv-table .col-desc{width:230px}
+.sv-table .col-note{width:160px}
+.sv-table .col-prix{width:85px}
+.sv-table .col-tech{width:100px}
+.sv-table .col-devis{width:140px}
+.sv-table .col-photos{width:55px}
 .sv-table .col-sup{width:30px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1487,8 +1491,8 @@ const SV_COLS = [
   { k:'relance',      t:'Suivi',           cls:'col-suivi' , long:true },
   { k:'deal',         t:'Deal',            sous:'15 %',  cls:'col-court c' },
   { k:'call',         t:'Call',            sous:'100 €', cls:'col-court c' },
-  { k:'description',  t:'Description',     long:true },
-  { k:'notes',        t:'Note',            long:true },
+  { k:'description',  t:'Description', cls:'col-desc',     long:true },
+  { k:'notes',        t:'Note', cls:'col-note',            long:true },
   { k:'prix',         t:'Prix',            cls:'col-prix c' },
   { k:'technicien',   t:'Technicien',      cls:'col-tech c' },
   { k:'devisFacture', t:'Devis / Facture', cls:'col-devis', long:true },
