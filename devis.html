@@ -1186,10 +1186,10 @@ function importerDevisDepuisConsole() {
     // clé écrite en clair : cette fonction est appelée avant la fin du script,
     // une constante déclarée plus bas ne serait pas encore initialisée.
     let data = null;
-    try { data = JSON.parse(localStorage.getItem('ds-devis-transfert') || 'null'); }
+    try { data = JSON.parse(localStorage.getItem('fdd-devis-transfert') || 'null'); }
     catch (e) { console.warn('Transfert illisible', e); return; }
     if (!data) return;
-    localStorage.removeItem('ds-devis-transfert');
+    localStorage.removeItem('fdd-devis-transfert');
 
     choisirTypeDocument('DEVIS');
 

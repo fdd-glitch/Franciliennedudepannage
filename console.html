@@ -756,7 +756,7 @@ let peerConnection = null, localStream = null, remoteStream = null, webrtcUnsubs
 
 /* ---------- enregistrement video de l'appel ---------- */
 let recorder = null, recMorceaux = [], recAudioCtx = null, nomFichierVideo = '';
-let recAuto = localStorage.getItem('ds-rec-auto') !== '0';   // automatique par defaut
+let recAuto = localStorage.getItem('fdd-rec-auto') !== '0';   // automatique par defaut
 function majBoutonRec(){
   const b = document.getElementById('btn-rec');
   if(!b) return;
@@ -2772,7 +2772,7 @@ function devisPourContact(id){
   const c = contacts.find(x => x.id === id);
   if(!c) return;
   const data = { client: c.nom || '', tel: c.tel || '', email: c.email || '', adresse: c.adresse || '', projet: '', lignes: [] };
-  try{ localStorage.setItem('ds-devis-transfert', JSON.stringify(data)); }
+  try{ localStorage.setItem('fdd-devis-transfert', JSON.stringify(data)); }
   catch(e){ toast("Transfert impossible : " + e.message); return; }
   window.open('devis.html', '_blank', 'noopener');
 }
@@ -3178,7 +3178,7 @@ document.addEventListener('input', (e) => {
 });
 
 /* ---------- transfert du devis vers la page devis & factures ---------- */
-const CLE_TRANSFERT = 'ds-devis-transfert';
+const CLE_TRANSFERT = 'fdd-devis-transfert';
 document.addEventListener('click', (e) => {
   if(e.target.closest && e.target.closest('#btn-publier-devis')) publierDevis();
 });
@@ -3695,7 +3695,7 @@ function initOnglets(){
     ra.checked = recAuto;
     ra.addEventListener('change', () => {
       recAuto = ra.checked;
-      localStorage.setItem('ds-rec-auto', recAuto ? '1' : '0');
+      localStorage.setItem('fdd-rec-auto', recAuto ? '1' : '0');
       toast(recAuto ? "Enregistrement automatique activé." : "Enregistrement manuel : appuie sur « Enregistrer » pendant l'appel.");
     });
   }

@@ -2026,7 +2026,7 @@ function devisPourContact(id){
   const c = contacts.find(x => x.id === id);
   if(!c) return;
   const data = { client: c.nom || '', tel: c.tel || '', email: c.email || '', adresse: c.adresse || '', projet: '', lignes: [] };
-  try{ localStorage.setItem('ds-devis-transfert', JSON.stringify(data)); }
+  try{ localStorage.setItem('fdd-devis-transfert', JSON.stringify(data)); }
   catch(e){ toast("Transfert impossible : " + e.message); return; }
   window.open('devis.html', '_blank', 'noopener');
 }
@@ -2095,7 +2095,7 @@ $('btn-cli-save').addEventListener('click', async () => {
 });
 
 /* ---------- publication vers la page devis & factures ---------- */
-const CLE_TRANSFERT = 'ds-devis-transfert';
+const CLE_TRANSFERT = 'fdd-devis-transfert';
 $('btn-publier-devis').addEventListener('click', () => {
   if(!devis.length){ toast("Le devis est vide : ajoute au moins une prestation."); return; }
   const titres = sujets.map(id => { const f = fiches.find(x => x.id === id); return f ? f.titre : ''; }).filter(Boolean);
