@@ -75,7 +75,7 @@ input[type=text]:focus{outline:none;border-color:var(--orange)}
 <body>
 
 <div class="bar">
-  <b>DS <span>Plomberie</span></b>
+  <b>Francilienne <span>du Dépannage</span></b>
   <small>Signature électronique<br>sécurisée</small>
 </div>
 
@@ -150,8 +150,43 @@ input[type=text]:focus{outline:none;border-color:var(--orange)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="fdd-config.js"></script>
 <script>
-const BASE  = 'https://ds-signature.plombierds24.workers.dev';
+// Signature a distance FDD : tout passe par la base Firebase de la Francilienne (projet fdd-visio).
+// Plus aucun serveur exterieur. Le client est connecte en anonyme ; le jeton du lien (24 caracteres
+// aleatoires) donne acces a son seul devis.
+// ALERTE MAIL (facultatif) : adresse d'envoi FormSubmit a coller ici par le Patron (voir LISEZMOI).
+const ALERTE_MAIL_URL = '';
+const FB_V = '10.12.2';
+let FB = null;
+async function fb(){
+  if(FB) return FB;
+  const a  = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-app.js');
+  const au = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-auth.js');
+  const f  = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-firestore.js');
+  const app = a.initializeApp(window.FDD_FIREBASE_CONFIG, 'fdd-signature');
+  const auth = au.getAuth(app);
+  if(!auth.currentUser) await au.signInAnonymously(auth);
+  FB = { f, db: f.getFirestore(app) };
+  return FB;
+}
+// Morceaux base64 (une fiche Firestore = 1 Mo maximum)
+const enB64 = buf => { const u = new Uint8Array(buf); let s = ''; for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000)); return btoa(s); };
+const deB64 = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u.buffer; };
+async function lireMorceaux(dossier){
+  const { f, db } = await fb();
+  const snap = await f.getDocs(f.collection(db, 'signatures', JETON, dossier));
+  const m = snap.docs.map(d => d.data()).sort((x,y) => x.n - y.n).map(x => x.b);
+  if(!m.length) throw new Error('vide');
+  return deB64(m.join(''));
+}
+async function ecrireMorceaux(dossier, octets){
+  const { f, db } = await fb();
+  const b = enB64(octets), T = 700000;
+  for(let i=0, n=0; i<b.length; i+=T, n++){
+    await f.setDoc(f.doc(db, 'signatures', JETON, dossier, String(n)), { n: n, b: b.slice(i, i+T) });
+  }
+}
 const JETON = new URLSearchParams(location.search).get('d') || '';
 
 let INFO = null, OCTETS = null, PDFJS = null, ZONE = null, PAGES = 0, SIGNE = null;
@@ -169,9 +204,11 @@ const metaAscii = obj => JSON.stringify(obj).replace(/[\u0080-￿]/g, c => '\\u'
 (async function(){
   if(!JETON){ return vide('Lien incomplet', "Le lien de signature est incomplet. Demandez-nous un nouveau lien."); }
   try{
-    const r = await fetch(BASE + '/info/' + encodeURIComponent(JETON));
-    if(!r.ok){ const e = await r.json().catch(()=>({})); return vide('Lien introuvable', e.erreur ? (e.erreur.charAt(0).toUpperCase()+e.erreur.slice(1)+'.') : "Ce lien n'est plus valable."); }
-    INFO = await r.json();
+    const { f, db } = await fb();
+    const d0 = await f.getDoc(f.doc(db, 'signatures', JETON));
+    if(!d0.exists()) return vide('Lien introuvable', "Ce lien n'est plus valable. Demandez-nous un nouveau lien.");
+    INFO = d0.data();
+    ZONE = INFO.signature || null;
   }catch(e){ return vide('Connexion impossible', "Impossible de joindre le serveur. Vérifiez votre connexion puis rechargez la page."); }
 
   if(INFO.statut === 'signe'){
@@ -187,9 +224,7 @@ const metaAscii = obj => JSON.stringify(obj).replace(/[\u0080-￿]/g, c => '\\u'
   $('t-infos').innerHTML = cases.map(c => '<div><b>'+c[0]+'</b><span>'+esc(c[1])+'</span></div>').join('');
 
   try{
-    const rp = await fetch(BASE + '/devis/' + encodeURIComponent(JETON));
-    if(!rp.ok) throw new Error('devis');
-    OCTETS = await rp.arrayBuffer();
+    OCTETS = await lireMorceaux('morceaux');
   }catch(e){ return vide('Devis indisponible', "Le document n'a pas pu être chargé. Rechargez la page ou appelez-nous au 07 76 21 16 87."); }
 
   // L'ecran doit etre visible AVANT le rendu : pdf.js attend le chargement des
@@ -316,13 +351,25 @@ $('b-valider').onclick = async function(){
 
   try{
     const signe = await apposer(nom);
-    const r = await fetch(BASE + '/signer/' + encodeURIComponent(JETON), {
-      method:'POST',
-      headers:{ 'Content-Type':'application/pdf', 'X-Meta': metaAscii({ nom: nom }) },
-      body: signe
+    await ecrireMorceaux('signe', signe);
+    const d = { signeLe: new Date().toISOString() };
+    const { f, db } = await fb();
+    await f.updateDoc(f.doc(db, 'signatures', JETON), {
+      statut: 'signe', signePar: nom, signeLe: d.signeLe, signeAtMs: Date.now(),
+      mention: 'Bon pour accord', navigateur: navigator.userAgent.slice(0, 180)
     });
-    const d = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(d.erreur || 'envoi impossible');
+    // Alerte par mail (facultative) : ne bloque jamais la signature.
+    if(ALERTE_MAIL_URL){
+      try{
+        await fetch(ALERTE_MAIL_URL, {
+          method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+          body: JSON.stringify({ _subject: 'Devis signe : ' + (INFO.devis || '') + ' - ' + nom,
+            Devis: INFO.devis || '', Client: INFO.client || '', Montant: INFO.montant || '', Signataire: nom,
+            Le: dateFr(d.signeLe), Recuperer: 'Console visio FDD > onglet Signatures > bouton Devis signe',
+            _template: 'table', _captcha: 'false' })
+        });
+      }catch(e){}
+    }
 
     SIGNE = signe;
     fermer();

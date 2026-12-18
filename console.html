@@ -564,7 +564,7 @@ body.large .wrap{max-width:1500px}
         <button class="btn ghost small" id="btn-co-apply">Appliquer au catalogue chaudières</button>
       </div>
       <div class="cat-actions">
-        <button class="btn ghost small" id="btn-px-import">Importer mes 65 prix relevés</button>
+        <button class="btn ghost small" id="btn-px-import">Synchroniser avec TARIFS_FDD</button>
         <button class="btn ghost small" id="btn-px-dedup"><i class="fas fa-broom"></i> Supprimer les doublons</button>
         <span class="fic-etat" id="px-count"></span>
       </div>
@@ -659,7 +659,7 @@ body.large .wrap{max-width:1500px}
       <div class="sg-depot" id="sg-depot">
         <i class="fas fa-file-arrow-up"></i>
         <b>Importer le devis en PDF</b>
-        <span>Clique ici ou depose le fichier &mdash; 8 Mo maximum</span>
+        <span>Clique ici ou depose le fichier &mdash; 5 Mo maximum</span>
         <input type="file" id="sg-fichier" accept="application/pdf" hidden>
       </div>
 
@@ -738,7 +738,7 @@ const HEARTBEAT = 30000;
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp }
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Nom d'app distinct : la session d'authentification de la console est isolee
@@ -898,6 +898,7 @@ onAuthStateChanged(auth, (user) => {
     $('view-login').classList.add('hidden');
     $('view-desk').classList.remove('hidden');
     $('who').textContent = user.email || 'Technicien';
+      if((user.email || '') === 'franciliennedudepannage' + '@gmail.com') setTimeout(synchroPrixAuto, 4000);
     $('password').value = '';
     setOnline(true);
     listenIncoming();
@@ -1400,7 +1401,7 @@ function renderPrix(){
   const c = document.getElementById('px-count');
   if(c) c.textContent = prix.length ? `${prix.length} référence(s)` : '';
   if(!prix.length){
-    box.innerHTML = `<p class="empty-txt">Aucun tarif. Clique sur « Importer mes 65 prix relevés » pour partir de tes devis existants.</p>`;
+    box.innerHTML = `<p class="empty-txt">Aucun tarif. Clique sur « Synchroniser avec TARIFS_FDD » pour partir de tes devis existants.</p>`;
     return;
   }
   box.innerHTML = FAMILLES.map(f => {
@@ -1436,21 +1437,35 @@ function renderPrix(){
   });
 }
 
-async function importerPrix(){
-
+// Synchro des prix avec la grande base FDD (TARIFS_FDD.xlsx -> tarifs_fdd.json publie avec le site).
+// Ajoute seulement les nouvelles lignes. Ne modifie ni ne supprime aucun prix existant.
+async function importerPrix(silencieux){
   const btn = document.getElementById('btn-px-import');
-  if(btn){ btn.disabled = true; btn.textContent = 'Import…'; }
+  if(btn){ btn.disabled = true; btn.textContent = 'Synchro…'; }
   try{
-    const existants = new Set(prix.map(x => (x.famille || '') + '|' + (x.designation || '')));
-    let ajoutes = 0, ignores = 0;
-    for(const p of PRIX_SEED){
-      if(existants.has(p.famille + '|' + p.designation)){ ignores++; continue; }
-      await addDoc(collection(db, "prix"), { ...p, actif: true, createdAt: serverTimestamp() });
-      ajoutes++;
+    let liste = PRIX_SEED;
+    try{
+      const r = await fetch('tarifs_fdd.json?v=' + Date.now(), { cache: 'no-store' });
+      if(r.ok){ const j = await r.json(); if(j && Array.isArray(j.lignes) && j.lignes.length) liste = j.lignes; }
+    }catch(e){}
+    const parCle = new Map(prix.map(x => [(x.famille || '') + '|' + (x.designation || '').toLowerCase(), x]));
+    let ajoutes = 0, majs = 0, egaux = 0;
+    for(const p of liste){
+      const ex = parCle.get(p.famille + '|' + (p.designation || '').toLowerCase());
+      if(!ex){ await addDoc(collection(db, "prix"), { ...p, actif: true, createdAt: serverTimestamp() }); ajoutes++; continue; }
+      // Prix deja en base : on n'y touche JAMAIS automatiquement (le Patron les corrige a la main).
+      if(Number(ex.prixHT) !== Number(p.prixHT)) majs++; else egaux++;
     }
-    toast(ignores ? `${ajoutes} ajouté(s), ${ignores} déjà présent(s).` : `${ajoutes} tarif(s) importé(s).`);
-  }catch(e){ toast("Import refusé : " + (e.code || e.message)); }
-  if(btn){ btn.disabled = false; btn.textContent = "Importer mes 65 prix relevés"; }
+    try{ localStorage.setItem('fdd-prix-synchro', new Date().toISOString().slice(0,10)); }catch(e){}
+    if(!silencieux || ajoutes || majs) toast(`Tarifs FDD : ${ajoutes} ajouté(s), ${majs} prix différent(s) laissé(s) tel(s) quel(s), ${egaux} inchangé(s).`);
+  }catch(e){ toast("Synchro refusée : " + (e.code || e.message)); }
+  if(btn){ btn.disabled = false; btn.textContent = "Synchroniser avec TARIFS_FDD"; }
+}
+// Synchro automatique une fois par jour, a l'ouverture de la console (compte admin).
+async function synchroPrixAuto(){
+  try{ if(localStorage.getItem('fdd-prix-synchro') === new Date().toISOString().slice(0,10)) return; }catch(e){}
+  for(let i = 0; i < 20 && !prix.length; i++) await new Promise(r => setTimeout(r, 500));
+  importerPrix(true);
 }
 
 async function ajouterPrix(){
@@ -3342,7 +3357,12 @@ async function driveRangerDocument(nomClient, nomFichier, contenu, type){
 }
 
 /* ---------- signature electronique des devis ---------- */
-const SG_BASE = 'https://ds-signature.plombierds24.workers.dev';
+// Signature a distance : 100 % Francilienne (base Firebase fdd-visio), plus de serveur exterieur.
+// PDF en morceaux base64 dans signatures/{jeton}/morceaux ; PDF signe dans signatures/{jeton}/signe.
+const sgB64 = buf => { const u = new Uint8Array(buf); let s = ''; for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000)); return btoa(s); };
+const sgDeB64 = b64 => { const s = atob(b64); const u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; };
+const sgJeton = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
+async function sgEmpreinte(buf){ const h = await crypto.subtle.digest('SHA-256', buf); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2,'0')).join('').slice(0,16).toUpperCase(); }
 let sgOctets = null, sgPdf = null, sgPages = 0, sgZone = null, sgPret = false, sgDemandes = [];
 
 // Les accents ne passent pas dans un en-tete HTTP : on les echappe en \uXXXX.
@@ -3399,7 +3419,7 @@ function sgReset(){
 
 async function sgCharger(fichier){
   if(fichier.type !== 'application/pdf' && !/\.pdf$/i.test(fichier.name)) return toast('Il faut un fichier PDF.');
-  if(fichier.size > 8 * 1024 * 1024) return toast('PDF trop lourd (8 Mo maximum).');
+  if(fichier.size > 5 * 1024 * 1024) return toast('PDF trop lourd (5 Mo maximum).');
   try{
     sgOctets = await fichier.arrayBuffer();
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -3529,7 +3549,6 @@ async function sgGenerer(){
   b.disabled = true; b.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Generation...';
   try{
     if(!auth.currentUser) throw new Error('session expiree, reconnecte-toi');
-    const jeton = await auth.currentUser.getIdToken();
     const info = {
       client:  $('sg-client').value.trim(),
       devis:   $('sg-devis').value.trim(),
@@ -3537,23 +3556,21 @@ async function sgGenerer(){
       montant: $('sg-montant').value.trim(),
       signature: { page: sgZone.page, x: sgZone.x, y: sgZone.y, l: sgZone.l, h: sgZone.h }
     };
-    const r = await fetch(SG_BASE + '/preparer', {
-      method: 'POST',
-      headers: { 'Content-Type':'application/pdf', 'Authorization':'Bearer ' + jeton, 'X-Meta': sgMeta(info) },
-      body: sgOctets
-    });
-    const d = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(d.erreur || ('erreur ' + r.status));
-
-    $('sg-url').value = d.lien;
-    $('sg-empreinte').textContent = d.empreinte;
-    $('sg-resultat').classList.remove('hidden');
-
-    await setDoc(doc(db, 'signatures', d.jeton), {
-      ...info, jeton: d.jeton, lien: d.lien, empreinte: d.empreinte,
+    const jeton = sgJeton();
+    const lien = location.origin + '/signature.html?d=' + jeton;
+    const empreinte = await sgEmpreinte(sgOctets);
+    await setDoc(doc(db, 'signatures', jeton), {
+      ...info, jeton: jeton, lien: lien, empreinte: empreinte,
       statut: 'attente', creeAtMs: Date.now(),
       auteur: (auth.currentUser && auth.currentUser.email) || ''
     });
+    const b64 = sgB64(sgOctets), T = 700000;
+    for(let i=0, n=0; i<b64.length; i+=T, n++){
+      await setDoc(doc(db, 'signatures', jeton, 'morceaux', String(n)), { n: n, b: b64.slice(i, i+T) });
+    }
+    $('sg-url').value = lien;
+    $('sg-empreinte').textContent = empreinte;
+    $('sg-resultat').classList.remove('hidden');
     toast('Lien de signature genere');
   }catch(e){
     toast('Echec : ' + (e.message || e));
@@ -3595,39 +3612,37 @@ function sgTableau(){
   }));
   h.querySelectorAll('[data-sg-pdf]').forEach(b => b.addEventListener('click', () => sgTelecharger(b.dataset.sgPdf)));
   h.querySelectorAll('[data-sg-suppr]').forEach(b => b.addEventListener('click', async () => {
-    if(!confirm('Retirer cette demande de la liste ? Le lien deja envoye restera valable.')) return;
-    try{ await deleteDoc(doc(db, 'signatures', b.dataset.sgSuppr)); }catch(e){ toast('Suppression impossible : ' + e.message); }
+    if(!confirm('Supprimer cette demande et son PDF ? Le lien envoye au client ne marchera plus.')) return;
+    try{
+      const id = b.dataset.sgSuppr;
+      for(const sous of ['morceaux','signe']){
+        const sn = await getDocs(collection(db, 'signatures', id, sous));
+        for(const x of sn.docs) await deleteDoc(x.ref);
+      }
+      await deleteDoc(doc(db, 'signatures', id));
+    }catch(e){ toast('Suppression impossible : ' + e.message); }
   }));
 }
 
 async function sgActualiser(){
   const b = $('sg-rafraichir'); const avant = b.innerHTML;
   b.disabled = true; b.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
-  let maj = 0;
-  for(const d of sgDemandes.filter(x => x.statut !== 'signe')){
-    try{
-      const r = await fetch(SG_BASE + '/info/' + d.id);
-      if(!r.ok) continue;
-      const i = await r.json();
-      if(i.statut === 'signe'){
-        await updateDoc(doc(db, 'signatures', d.id), { statut:'signe', signeLe: i.signeLe || '', signePar: i.signePar || '' });
-        maj++;
-      }
-    }catch(e){}
-  }
+  // La liste se met a jour toute seule (base FDD en direct) : on recompte seulement.
+  const maj = sgDemandes.filter(x => x.statut === 'signe').length;
   b.disabled = false; b.innerHTML = avant;
-  toast(maj ? maj + (maj > 1 ? ' devis signes' : ' devis signe') : 'Aucun nouveau devis signe');
+  toast(maj ? maj + (maj > 1 ? ' devis signes au total' : ' devis signe au total') : 'Aucun devis signe pour le moment');
 }
 
 async function sgTelecharger(jetonDoc){
   try{
     if(!auth.currentUser) return toast('Reconnecte-toi.');
-    const t = await auth.currentUser.getIdToken();
-    const r = await fetch(SG_BASE + '/signe/' + jetonDoc, { headers: { 'Authorization': 'Bearer ' + t } });
-    if(!r.ok){ const e = await r.json().catch(()=>({})); return toast('Indisponible : ' + (e.erreur || r.status)); }
+    const snap = await getDocs(collection(db, 'signatures', jetonDoc, 'signe'));
+    const morceaux = snap.docs.map(x => x.data()).sort((x,y) => x.n - y.n).map(x => x.b);
+    if(!morceaux.length) return toast('Devis signe introuvable dans la base.');
+    const pdfSigne = new Blob([sgDeB64(morceaux.join(''))], { type:'application/pdf' });
     const d = sgDemandes.find(x => x.id === jetonDoc) || {};
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(await r.blob());
+    a.href = URL.createObjectURL(pdfSigne);
     a.download = 'Devis ' + (d.devis || jetonDoc) + ' - signe.pdf';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
