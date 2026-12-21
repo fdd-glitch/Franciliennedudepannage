@@ -407,10 +407,15 @@ async function apposer(nom){
 
   const police = await doc.embedFont(StandardFonts.Helvetica);
   const d = new Date();
-  const ligne = 'Bon pour accord - ' + sansAccents(nom) + ' - ' +
-    d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) +
-    ' - signature electronique (eIDAS, art. 1366-1367 du Code civil)';
-  page.drawText(ligne, { x: z.x * L, y: Math.max(8, dY - 9), size: 5.6, font: police, color: rgb(.19,.29,.37) });
+  // Mention sous la signature : deux lignes, jamais plus large que le cadre (pour ne pas passer sur le tampon).
+  const lignes = [
+    'Signe electroniquement par ' + sansAccents(nom) + ' le ' + d.toLocaleDateString('fr-FR') + ' a ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    '(eIDAS, art. 1366-1367 du Code civil)'
+  ];
+  let taille = 5.6;
+  const plusLarge = () => Math.max(...lignes.map(t => police.widthOfTextAtSize(t, taille)));
+  while(taille > 3.5 && plusLarge() > cadL) taille -= 0.2;
+  lignes.forEach((t, i) => page.drawText(t, { x: z.x * L, y: Math.max(8, dY - 8 - i * (taille + 1.5)), size: taille, font: police, color: rgb(.19,.29,.37) }));
 
   return await doc.save();
 }
@@ -437,7 +442,7 @@ $('b-telecharger').onclick = function(){
   if(!SIGNE) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([SIGNE], {type:'application/pdf'}));
-  a.download = 'Devis ' + (INFO.devis || '') + ' - signe.pdf';
+  a.download = ((INFO.client || INFO.signePar || 'Client') + ' - ' + (INFO.devis || 'devis') + ' - devis signe.pdf').replace(/[\\/:*?"<>|]/g,'-');
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 };

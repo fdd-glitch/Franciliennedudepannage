@@ -3643,7 +3643,8 @@ async function sgTelecharger(jetonDoc){
     const d = sgDemandes.find(x => x.id === jetonDoc) || {};
     const a = document.createElement('a');
     a.href = URL.createObjectURL(pdfSigne);
-    a.download = 'Devis ' + (d.devis || jetonDoc) + ' - signe.pdf';
+    const nomF = (d.client || d.signePar || 'Client') + ' - ' + (d.devis || jetonDoc) + ' - devis signe' + (d.signeLe ? ' le ' + new Date(d.signeLe).toLocaleDateString('fr-FR').replace(/\//g,'-') : '') + '.pdf';
+    a.download = nomF.replace(/[\\/:*?"<>|]/g,'-');
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }catch(e){ toast('Echec : ' + (e.message || e)); }
