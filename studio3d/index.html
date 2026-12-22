@@ -698,10 +698,50 @@ function htmlClient(){
   return i>=0 ? h.slice(0,i)+bloc+h.slice(i) : h+bloc;
 }
 function nomClient(prefixe){ var pn=prenom(F.client).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9-]+/g,''); return prefixe+(pn?pn+'_':'')+String(F.date).replace(/[^0-9-]/g,'')+'.html'; }
-$('bPartager').onclick=function(e){e.stopPropagation();$('menuP').classList.toggle('on');};
+
+/* ---------- MISE EN LIGNE : un clic = lien https, rien n'est telecharge (22/12/2026) ---------- */
+var SRV='http://127.0.0.1:3840';
+function copieAncienne(t){ var a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); }
+function copierTexte(t){ try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(function(){copieAncienne(t);}); return; } }catch(e){} copieAncienne(t); }
+var lienTimer=null;
+function fermerLien(){ var d=document.getElementById('fddLien'); if(d)d.remove(); if(lienTimer){clearInterval(lienTimer);lienTimer=null;} }
+function boiteLien(titre,corps,lien,code,fichier){
+  fermerLien();
+  var d=document.createElement('div'); d.id='fddLien';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Segoe UI,Arial,sans-serif';
+  var b=document.createElement('div'); b.style.cssText='background:#fff;color:#1a1a1a;border-radius:14px;max-width:560px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+  var h='<div style="font-size:18px;font-weight:700;margin-bottom:8px">'+titre+'</div><div style="font-size:14px;margin-bottom:12px;line-height:1.4">'+corps+'</div>';
+  if(lien){ h+='<input id="fddLienIn" readonly style="width:100%;box-sizing:border-box;padding:10px;font-size:15px;border:2px solid #e9751d;border-radius:8px" value="'+lien+'"><div id="fddLienEtat" style="font-size:13px;color:#555;margin:8px 0">Publication en cours : le lien s ouvre dans 1 a 2 minutes.</div>'; }
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">';
+  if(lien){ h+='<button id="fddLienCop" style="padding:10px 16px;border:0;border-radius:8px;background:#e9751d;color:#fff;font-weight:700;font-size:14px">Copier le lien</button><button id="fddLienOuv" style="padding:10px 16px;border:0;border-radius:8px;background:#2b3a55;color:#fff;font-size:14px">Ouvrir</button>'; }
+  if(fichier){ h+='<button id="fddLienFic" style="padding:10px 16px;border:0;border-radius:8px;background:#2b3a55;color:#fff;font-size:14px">Telecharger le fichier a la place</button>'; }
+  h+='<button id="fddLienFer" style="padding:10px 16px;border:0;border-radius:8px;background:#ddd;color:#222;font-size:14px">Fermer</button></div>';
+  b.innerHTML=h; d.appendChild(b); document.body.appendChild(d);
+  document.getElementById('fddLienFer').onclick=fermerLien;
+  if(lien){ var inp=document.getElementById('fddLienIn'); inp.focus(); inp.select();
+    document.getElementById('fddLienCop').onclick=function(){copierTexte(lien); toast('Lien copie');};
+    document.getElementById('fddLienOuv').onclick=function(){window.open(lien,'_blank');};
+    lienTimer=setInterval(function(){ fetch(SRV+'/etat?code='+code).then(function(r){return r.json();}).then(function(j){ var e=document.getElementById('fddLienEtat'); if(!e)return;
+      if(j.statut==='en ligne'){ e.innerHTML='<b style="color:#1a8a3a">En ligne : le lien est ouvert, tu peux l envoyer.</b>'; clearInterval(lienTimer);lienTimer=null; }
+      else if(String(j.statut).indexOf('erreur')===0){ e.innerHTML='<b style="color:#c00">Probleme de publication : '+j.statut+'</b>'; clearInterval(lienTimer);lienTimer=null; } }).catch(function(){}); },4000); }
+  if(fichier){ document.getElementById('fddLienFic').onclick=function(){ var h2=htmlClient(); if(h2){telecharger(nomClient('FDD-3D_'),new Blob([h2],{type:'text/html'}));} }; }
+}
+function mettreEnLigne(){
+  var h=htmlClient(); if(!h)return;
+  toast('Publication en cours...');
+  var ctl=new AbortController(); var tm=setTimeout(function(){ctl.abort();},25000);
+  fetch(SRV+'/publier',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8','X-FDD':'studio3d'},body:h,signal:ctl.signal})
+   .then(function(r){return r.json();})
+   .then(function(j){ clearTimeout(tm); if(!j.lien)throw new Error(j.erreur||'erreur'); copierTexte(j.lien);
+      boiteLien('Lien pret, deja copie','Colle-le (Ctrl+V) dans WhatsApp, un mail ou un SMS. '+(j.nouveau?'':'(Meme lien que la fois d avant : la page est mise a jour.)'),j.lien,j.code,false); })
+   .catch(function(e){ clearTimeout(tm);
+      boiteLien('Le lien n a pas pu etre cree','Le petit programme de partage (SERVEUR LIEN 3D) ne repond pas sur cet ordinateur. Double-clique sur DEMARRER_LIEN_3D (dossier STUDIO_3D_FDD) puis reclique sur Partager. En attendant, tu peux telecharger le fichier.','','',true); });
+}
+
+$('bPartager').onclick=function(e){e.stopPropagation();mettreEnLigne();};
 document.addEventListener('click',function(e){ if(!e.target.closest('#menuP'))$('menuP').classList.remove('on'); });
 $('pFichier').onclick=function(){ var h=htmlClient(); $('menuP').classList.remove('on'); if(!h)return; telecharger(nomClient('FDD-3D_'),new Blob([h],{type:'text/html'})); toast('Vue 3D client enregistrée dans Téléchargements : à envoyer au client'); };
-$('pLigne').onclick=function(){ var h=htmlClient(); $('menuP').classList.remove('on'); if(!h)return; telecharger(nomClient('FDD-3D-EN-LIGNE_'),new Blob([h],{type:'text/html'})); toast('Mise en ligne lancée : le pilote copie le lien dans le presse-papier (environ 1 minute)'); };
+$('pLigne').onclick=function(){$('menuP').classList.remove('on');mettreEnLigne();};
 $('fic').onchange=function(){ if(this.files[0])lireFichier(this.files[0]); this.value=''; };
 $('bExemple').onclick=function(){charger(EXEMPLE,"Fiche d'exemple chargée");};
 var dz=0;
