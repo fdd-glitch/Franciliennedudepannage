@@ -945,7 +945,7 @@ function demarrerEcoute(){
   renderTr(); render(); renderSujets(); renderDevis();
   wantRec=true; ecoute=true; majMic();
   // micro maintenu ouvert : la reconnaissance peut se relancer sans coupure audible
-  navigator.mediaDevices.getUserMedia({ audio:true }).then(st=>{ micStream=st; }).catch(()=>{});
+  navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:true } }).then(st=>{ micStream=st; }).catch(()=>{});
   recog = new SR();
   recog.lang='fr-FR'; recog.continuous=true; recog.interimResults=true;
   recog.onstart=()=>{ recogActif=true; };

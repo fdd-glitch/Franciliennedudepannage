@@ -1,5 +1,5 @@
 {
-"genere": "2026-12-18T08:01:46",
+"genere": "2026-12-21T21:00:27",
 "origine": "TARIFS_FDD.xlsx",
 "lignes": [
 {
@@ -2365,6 +2365,15 @@
 },
 {
 "famille": "colonne",
+"designation": "Nouvelle évacuation PVC Ø 40 d'un lavabo déplacé",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-52 du 21/12/2026",
+"detail": "Tracé avec pente, collage, colliers, raccordement par manchon à lèvres (1 h 30)"
+},
+{
+"famille": "colonne",
 "designation": "NOVIPRO Colle gel PVC Novipro, ( )(",
 "unite": "U",
 "prixHT": 13.19,
@@ -4515,6 +4524,15 @@
 },
 {
 "famille": "divers",
+"designation": "Balisage et protection du trottoir",
+"unite": "U",
+"prixHT": 90.0,
+"tva": 10,
+"source": "D-2026-12-49 v2 du 18/12/2026",
+"detail": "Barrières et rubalise au pied de l'échafaudage pour la sécurité des piétons, protection du sol."
+},
+{
+"famille": "divers",
 "designation": "Bande à fissures armée",
 "unite": "U",
 "prixHT": 16.8,
@@ -5527,6 +5545,15 @@
 },
 {
 "famille": "divers",
+"designation": "Démontage de l'échafaudage et repli de chantier",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-49 v2 du 18/12/2026",
+"detail": "Démontage dans l'ordre inverse, chargement, retrait du balisage, nettoyage du trottoir (0,75 h à 107,20 €)."
+},
+{
+"famille": "divers",
 "designation": "Démontage des pompes de",
 "unite": "U",
 "prixHT": 70.0,
@@ -5830,6 +5857,15 @@
 },
 {
 "famille": "divers",
+"designation": "Installation et montage d'un échafaudage roulant (3 paliers)",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-49 v2 du 18/12/2026",
+"detail": "Bases, cadres, diagonales, plateaux, garde-corps, calage des vérins, stabilisateurs, vérification d'aplomb et de stabilité (1 h)."
+},
+{
+"famille": "divers",
 "designation": "installation et raccordement de )",
 "unite": "U",
 "prixHT": 840.0,
@@ -6004,6 +6040,15 @@
 "prixHT": 635.32,
 "tva": 10,
 "source": "TARIFS_FDD"
+},
+{
+"famille": "divers",
+"designation": "Location d'un échafaudage roulant aluminium étroit 7,80 m (1 jour)",
+"unite": "U",
+"prixHT": 126.0,
+"tva": 10,
+"source": "D-2026-12-49 v2 du 18/12/2026",
+"detail": "3 paliers, plateau 2,40 x 0,60 m, pour travaux en façade en hauteur. Prix facturé HT par jour (prix loueur 105 € HT x coefficient 1,2 sur les locations). Jour s"
 },
 {
 "famille": "divers",
@@ -7099,6 +7144,15 @@
 "tva": 10,
 "source": "D-260009 du 14/09/2026",
 "detail": "FDD"
+},
+{
+"famille": "divers",
+"designation": "Transport de l'échafaudage : retrait et retour en agence",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-49 v2 du 18/12/2026",
+"detail": "Retrait en agence, chargement, transport au chantier et retour après intervention (aller-retour)."
 },
 {
 "famille": "divers",
@@ -8615,6 +8669,15 @@
 },
 {
 "famille": "reno",
+"designation": "Peinture blanche des murs repris (m2)",
+"unite": "U",
+"prixHT": 18.0,
+"tva": 10,
+"source": "D-2026-12-52 du 21/12/2026",
+"detail": "Préparation et deux couches"
+},
+{
+"famille": "reno",
 "designation": "Peinture blanche des parties non carrelées (murs et plafond) : préparation, 2 couches de peinture satinée hydrofuge.",
 "unite": "U",
 "prixHT": 310.0,
@@ -9250,6 +9313,15 @@
 },
 {
 "famille": "reno",
+"designation": "Reprise de faïence murale blanche en raccord (m2)",
+"unite": "U",
+"prixHT": 77.78,
+"tva": 10,
+"source": "D-2026-12-52 du 21/12/2026",
+"detail": "Dépose soignée, rebouchage, fourniture et pose, joints"
+},
+{
+"famille": "reno",
 "designation": "Reprise du câblage (3 points)",
 "unite": "U",
 "prixHT": 25.0,
@@ -9696,6 +9768,15 @@
 },
 {
 "famille": "sanitaire",
+"designation": "Attente de lave-linge : robinet machine, siphon à piquage machine, évacuation PVC Ø 40",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-52 du 21/12/2026",
+"detail": "Création complète à un nouvel emplacement (1 h)"
+},
+{
+"famille": "sanitaire",
 "designation": "Attente machine à laver : robinet machine, siphon et évacuation PVC Ø 40 — fourni et posé.",
 "unite": "U",
 "prixHT": 160.0,
@@ -10068,6 +10149,15 @@
 },
 {
 "famille": "sanitaire",
+"designation": "Déplacement d'un lavabo sur colonne : nouvelles alimentations EF/EC en multicouche gainé, robinets d'arrêt, flexibles",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-52 du 21/12/2026",
+"detail": "Piquage sur l'existant, cheminement, raccords à sertir, fixation (1 h 30)"
+},
+{
+"famille": "sanitaire",
 "designation": "Déplacement et protection du chantier (sol, baignoire, sanitaires, mobilier).",
 "unite": "U",
 "prixHT": 110.0,
@@ -10100,6 +10190,33 @@
 "prixHT": 260.0,
 "tva": 10,
 "source": "TARIFS_FDD"
+},
+{
+"famille": "sanitaire",
+"designation": "Dépose d'une baignoire encastrée et de son tablier carrelé (main-d'oeuvre seule)",
+"unite": "U",
+"prixHT": 350.0,
+"tva": 10,
+"source": "D-2026-12-53 du 21/12/2026",
+"detail": "Coupure et vidange de l'eau, déconnexion du mitigeur, de la vidange et du siphon, dépose de la baignoire et du tablier carrelé, évacuation des gravats vers le v"
+},
+{
+"famille": "sanitaire",
+"designation": "Dépose de l'ancien meuble lavabo et pose du nouveau meuble (fourni par le client)",
+"unite": "U",
+"prixHT": 300.0,
+"tva": 10,
+"source": "D-2026-12-53 du 21/12/2026",
+"detail": "Déconnexion eau et évacuation, dépose du meuble avec vasque et mitigeur, fixation du nouveau meuble, raccordement EF / EC / évacuation, test d'étanchéité."
+},
+{
+"famille": "sanitaire",
+"designation": "Dépose de l'ancien meuble lavabo et pose du nouveau meuble (fourni par le client) - prix Patron",
+"unite": "U",
+"prixHT": 170.0,
+"tva": 10,
+"source": "D-2026-12-53 v2 du 21/12/2026 (prix du Patron)",
+"detail": "Déconnexion eau et évacuation, dépose du meuble avec vasque et mitigeur, fixation du nouveau meuble, raccordement EF / EC / évacuation, test d'étanchéité."
 },
 {
 "famille": "sanitaire",
@@ -10183,6 +10300,15 @@
 },
 {
 "famille": "sanitaire",
+"designation": "Dépose et repose d'un lavabo sur colonne avec mitigeur, essais",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "D-2026-12-52 du 21/12/2026",
+"detail": "Dépose (1 h) et repose avec essais d'étanchéité (1 h)"
+},
+{
+"famille": "sanitaire",
 "designation": "Dépose générale & mise en déchetterie pro : Démontage complet de la baignoire, du tablier, du siphon, de la robinetterie, de l'ancien meuble, lavabo et radiateur. Bouchonnage et mise en sécurité des réseaux. Chargement, transport et évacuation de l'e",
 "unite": "U",
 "prixHT": 340.27,
@@ -10254,6 +10380,24 @@
 },
 {
 "famille": "sanitaire",
+"designation": "Finitions et joints au pourtour d'une baignoire",
+"unite": "U",
+"prixHT": 100.0,
+"tva": 10,
+"source": "D-2026-12-53 du 21/12/2026",
+"detail": "Joint silicone sanitaire blanc murs et tablier, essais d'étanchéité de tous les raccords, dépose des protections, nettoyage."
+},
+{
+"famille": "sanitaire",
+"designation": "Finitions et joints au pourtour d'une baignoire - prix Patron",
+"unite": "U",
+"prixHT": 60.0,
+"tva": 10,
+"source": "D-2026-12-53 v2 du 21/12/2026 (prix du Patron)",
+"detail": "Joint silicone sanitaire blanc murs et tablier, essais d'étanchéité de tous les raccords, dépose des protections, nettoyage."
+},
+{
+"famille": "sanitaire",
 "designation": "Fixation et pose du meuble vasque compact. Fixation de la colonne de rangement.",
 "unite": "U",
 "prixHT": 200.0,
@@ -10304,6 +10448,15 @@
 "tva": 10,
 "source": "TARIFS_FDD",
 "detail": "Flexibles F 15×21 pour le raccordement aux robinets d'arrêt eau froide et eau chaude."
+},
+{
+"famille": "sanitaire",
+"designation": "Forfait dépose et pose d'une baignoire encastrée fournie par le client (main-d'oeuvre seule)",
+"unite": "U",
+"prixHT": 650.0,
+"tva": 10,
+"source": "D-2026-12-53 v2 du 21/12/2026 (prix du Patron)",
+"detail": "Dépose : coupure et vidange de l'eau, déconnexion du mitigeur et de la vidange, dépose de la baignoire et du tablier carrelé, du siphon, évacuation des gravats"
 },
 {
 "famille": "sanitaire",
@@ -10907,6 +11060,15 @@
 "tva": 10,
 "source": "D-260022 du",
 "detail": "FDD"
+},
+{
+"famille": "sanitaire",
+"designation": "Pose d'une baignoire fournie par le client (remplacement)",
+"unite": "U",
+"prixHT": 450.0,
+"tva": 10,
+"source": "D-2026-12-53 du 21/12/2026",
+"detail": "Mise en place et calage, mise à niveau, raccordement de la vidange, du trop-plein et du siphon, essai d'étanchéité, remise en service du mitigeur existant."
 },
 {
 "famille": "sanitaire",
