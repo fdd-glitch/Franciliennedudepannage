@@ -505,6 +505,7 @@ body.large .wrap{max-width:1500px}
       <button id="tab-outil-devis">Fiches &amp; devis</button>
       <button id="tab-semaine" onclick="window.open('/semaine/','_blank')">Calendrier semaine FDD</button>
       <button id="tab-signature">Signatures</button>
+      <button id="tab-studio3d">Studio 3D</button>
       <button id="tab-devis" onclick="location.href='devis.html'">Devis &amp; factures</button>
     </div>
 
@@ -601,6 +602,11 @@ body.large .wrap{max-width:1500px}
         <button class="btn ghost small" id="btn-diag-purge"><i class="fas fa-broom"></i> Vider les plus de 30 jours</button>
       </div>
       <div id="diag-list"></div>
+    </div>
+
+    <div id="pan-studio3d" class="hidden">
+      <p style="margin:0 0 8px;font-size:13px;opacity:.8">STUDIO 3D FDD — ouvrez la fiche .json du client avec « Ouvrir une fiche ». <a href="/studio3d/" target="_blank" rel="noopener" style="color:#f28c28">Ouvrir dans un onglet</a></p>
+      <iframe id="s3d-frame" title="Studio 3D FDD" style="width:100%;height:calc(100vh - 210px);min-height:520px;border:1px solid #24365a;border-radius:12px;background:#0a1120"></iframe>
     </div>
 
     <div id="pan-suivi" class="hidden">
@@ -3652,8 +3658,9 @@ async function sgTelecharger(jetonDoc){
 }
 
 /* ---------- onglets de la console ---------- */
+function s3dInit(){ const f=document.getElementById('s3d-frame'); if(f && !f.getAttribute('src')) f.setAttribute('src','/studio3d/'); }
 function initOnglets(){
-  const map = { 'tab-appels':'pan-appels', 'tab-catalogue':'pan-catalogue', 'tab-tarifs':'pan-tarifs', 'tab-fiches':'pan-fiches', 'tab-diagnostics':'pan-diagnostics', 'tab-contacts':'pan-contacts', 'tab-suivi':'pan-suivi', 'tab-signature':'pan-signature' };
+  const map = { 'tab-appels':'pan-appels', 'tab-catalogue':'pan-catalogue', 'tab-tarifs':'pan-tarifs', 'tab-fiches':'pan-fiches', 'tab-diagnostics':'pan-diagnostics', 'tab-contacts':'pan-contacts', 'tab-suivi':'pan-suivi', 'tab-signature':'pan-signature', 'tab-studio3d':'pan-studio3d' };
   Object.keys(map).forEach(t => {
     const btn = document.getElementById(t);
     if(!btn) return;
@@ -3662,9 +3669,10 @@ function initOnglets(){
         document.getElementById(k).classList.toggle('on', k === t);
         document.getElementById(map[k]).classList.toggle('hidden', k !== t);
       });
-      document.body.classList.toggle('large', t === 'tab-suivi');
+      document.body.classList.toggle('large', t === 'tab-suivi' || t === 'tab-studio3d');
       if(t === 'tab-suivi') renderSuivi();
       if(t === 'tab-signature') sgInit();
+      if(t === 'tab-studio3d') s3dInit();
     });
   });
   const sr = document.getElementById('sv-recherche');
