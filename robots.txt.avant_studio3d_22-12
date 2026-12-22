@@ -1,0 +1,5 @@
+﻿User-agent: *
+Allow: /
+Disallow: /3d/
+Disallow: /semaine/
+Sitemap: https://xn--franciliennedudpannage-p8b.com/sitemap.xml
