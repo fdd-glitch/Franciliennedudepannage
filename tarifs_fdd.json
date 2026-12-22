@@ -1,5 +1,5 @@
 {
-"genere": "2026-12-21T21:00:27",
+"genere": "2026-12-22T21:00:09",
 "origine": "TARIFS_FDD.xlsx",
 "lignes": [
 {
@@ -2117,6 +2117,87 @@
 },
 {
 "famille": "colonne",
+"designation": "Fourniture : bagues coniques Ø 16 avec écrous femelle 15/21 (lot de 2)",
+"unite": "U",
+"prixHT": 7.03,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Achat Brico Dépôt 6,49 € TTC"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : bobine d'étain de plomberie 50 g",
+"unite": "U",
+"prixHT": 7.66,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Achat moyen Brico Dépôt 6,95 / Castorama 7,19 € TTC"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : bonde clic-clac et siphon de lavabo",
+"unite": "U",
+"prixHT": 24.9,
+"tva": 10,
+"source": "FDD F-2026-12-54 du 21/12/2026",
+"detail": "Bonde clic-clac neuve et siphon de lavabo neuf en PVC, avec leurs joints."
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : colliers de fixation Ø 16 (lot de 25)",
+"unite": "U",
+"prixHT": 10.73,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Achat Leroy Merlin 9,90 € TTC"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : coudes à souder Ø 16, sortie femelle 15/21 (lot de 2)",
+"unite": "U",
+"prixHT": 5.3,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Laiton à souder, achat Brico Dépôt 4,89 € TTC"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : couronne de tube de cuivre recuit 14/16, 10 m",
+"unite": "U",
+"prixHT": 114.97,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Cuivre recuit Ø14/16 couronne 10 m, achat moyen 88,44 € HT (Brico Dépôt 82,90, Leroy Merlin 97,80, Castorama 109,90, Mr Bricolage 133,90 TTC)"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : décapant pour brasage cuivre 50 g",
+"unite": "U",
+"prixHT": 6.54,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Achat moyen Brico Dépôt 6,49 / Leroy Merlin 5,59 € TTC"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : raccords droits à souder Ø 16, sortie femelle 15/21 (lot de 2)",
+"unite": "U",
+"prixHT": 4.43,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Laiton à souder, achat Brico Dépôt 4,09 € TTC"
+},
+{
+"famille": "colonne",
+"designation": "Fourniture : tés réduits à souder Ø 16 (lot de 2)",
+"unite": "U",
+"prixHT": 4.76,
+"tva": 10,
+"source": "Devis D-2026-12-54 du 22/12/2026 (achat moyenne enseignes HT x 1,3)",
+"detail": "Laiton à souder, achat Brico Dépôt 4,39 € TTC"
+},
+{
+"famille": "colonne",
 "designation": "Fourniture et pose de canalisation en fonte",
 "unite": "U",
 "prixHT": 500.0,
@@ -2737,6 +2818,15 @@
 "tva": 10,
 "source": "TARIFS_FDD",
 "detail": "Dépose soignée des carreaux fissurés ou marqués sans abîmer les carreaux voisins, nettoyage du support et de l'ancienne colle, pose de carreaux assortis (teinte"
+},
+{
+"famille": "colonne",
+"designation": "Remplacement du siphon de lavabo bouché (main-d'oeuvre)",
+"unite": "U",
+"prixHT": 107.2,
+"tva": 10,
+"source": "FDD F-2026-12-54 du 21/12/2026",
+"detail": "Fermeture de l'eau, dépose de l'ancien siphon bouteille PVC obstrué (cheveux, graisses), nettoyage de la bonde et du tube, pose du siphon neuf Ø 32, remise en e"
 },
 {
 "famille": "colonne",
@@ -6075,6 +6165,15 @@
 "tva": 10,
 "source": "D-260012 du 16/09/2026",
 "detail": "FDD"
+},
+{
+"famille": "divers",
+"designation": "Main-d'œuvre rénovation, jour de chantier (plusieurs jours enchaînés)",
+"unite": "U",
+"prixHT": 750.0,
+"tva": 10,
+"source": "Règle du Patron du 22/12/2026 (devis Ermise D-2026-12-56 et D-2026-12-57)",
+"detail": "Journée de main-d'œuvre d'un plombier sur une rénovation de plusieurs jours qui s'enchaînent (hors déplacement 60 € et déchetterie 90 €). Au-delà d'un seul jour"
 },
 {
 "famille": "divers",
