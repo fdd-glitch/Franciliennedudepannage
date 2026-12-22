@@ -466,7 +466,7 @@ body.large .wrap{max-width:1500px}
 <div class="wrap" id="app">
 
   <!-- LOGIN -->
-  <section id="view-login">
+  <section id="view-login" class="hidden">
     <div class="head"><div><h1>Console visio</h1><span class="sub">Francilienne du Dépannage</span></div></div>
     <div class="card">
       <div class="field">
@@ -894,6 +894,7 @@ $('btn-login').addEventListener('click', async () => {
 $('password').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('btn-login').click(); });
 $('btn-logout').addEventListener('click', async () => { await setOnline(false); signOut(auth); });
 
+setTimeout(() => { if(!auth.currentUser && $('view-desk').classList.contains('hidden')) $('view-login').classList.remove('hidden'); }, 4000);
 onAuthStateChanged(auth, (user) => {
   if(user && user.isAnonymous){
     // Session anonyme (venue du site public) : jamais valable pour la console.
@@ -3608,7 +3609,7 @@ function sgTableau(){
           (ok && d.signePar ? '<br><small style="color:rgba(255,255,255,.45)">par ' + d.signePar + '</small>' : '') + '</td>' +
         '<td style="white-space:nowrap">' +
           '<button class="mini" data-sg-copier="' + d.id + '"><i class="fas fa-copy"></i> Lien</button>' +
-          (ok ? '<button class="mini" data-sg-pdf="' + d.id + '"><i class="fas fa-file-pdf"></i> Devis signe</button>' : '') +
+          (ok ? '<button class="mini" data-sg-voir="' + d.id + '"><i class="fas fa-eye"></i> Voir en ligne</button><button class="mini" data-sg-pdf="' + d.id + '"><i class="fas fa-download"></i> Telecharger</button>' : '') +
           '<button class="mini" data-sg-suppr="' + d.id + '"><i class="fas fa-trash"></i></button>' +
         '</td></tr>';
     }).join('') + '</tbody></table>';
@@ -3618,6 +3619,7 @@ function sgTableau(){
     if(d) navigator.clipboard.writeText(d.lien).then(() => toast('Lien copie')).catch(() => toast(d.lien));
   }));
   h.querySelectorAll('[data-sg-pdf]').forEach(b => b.addEventListener('click', () => sgTelecharger(b.dataset.sgPdf)));
+  h.querySelectorAll('[data-sg-voir]').forEach(b => b.addEventListener('click', () => sgTelecharger(b.dataset.sgVoir, true)));
   h.querySelectorAll('[data-sg-suppr]').forEach(b => b.addEventListener('click', async () => {
     if(!confirm('Supprimer cette demande et son PDF ? Le lien envoye au client ne marchera plus.')) return;
     try{
@@ -3640,21 +3642,29 @@ async function sgActualiser(){
   toast(maj ? maj + (maj > 1 ? ' devis signes au total' : ' devis signe au total') : 'Aucun devis signe pour le moment');
 }
 
-async function sgTelecharger(jetonDoc){
+async function sgTelecharger(jetonDoc, voir){
+  let fen = null;
+  if(voir) fen = window.open('', '_blank');
   try{
-    if(!auth.currentUser) return toast('Reconnecte-toi.');
+    if(!auth.currentUser){ if(fen) fen.close(); return toast('Reconnecte-toi.'); }
     const snap = await getDocs(collection(db, 'signatures', jetonDoc, 'signe'));
     const morceaux = snap.docs.map(x => x.data()).sort((x,y) => x.n - y.n).map(x => x.b);
-    if(!morceaux.length) return toast('Devis signe introuvable dans la base.');
+    if(!morceaux.length){ if(fen) fen.close(); return toast('Devis signe introuvable dans la base.'); }
     const pdfSigne = new Blob([sgDeB64(morceaux.join(''))], { type:'application/pdf' });
     const d = sgDemandes.find(x => x.id === jetonDoc) || {};
+    if(voir){
+      const u = URL.createObjectURL(pdfSigne);
+      if(fen){ fen.location.href = u; } else { window.open(u, '_blank'); }
+      setTimeout(() => URL.revokeObjectURL(u), 600000);
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(pdfSigne);
     const nomF = (d.client || d.signePar || 'Client') + ' - ' + (d.devis || jetonDoc) + ' - devis signe' + (d.signeLe ? ' le ' + new Date(d.signeLe).toLocaleDateString('fr-FR').replace(/\//g,'-') : '') + '.pdf';
     a.download = nomF.replace(/[\\/:*?"<>|]/g,'-');
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  }catch(e){ toast('Echec : ' + (e.message || e)); }
+  }catch(e){ if(fen) fen.close(); toast('Echec : ' + (e.message || e)); }
 }
 
 /* ---------- onglets de la console ---------- */

@@ -379,7 +379,8 @@ forfaitaire de 40 € pour frais de recouvrement.</textarea>
 <script>
     // Base du site Francilienne du Dépannage (la meme que la console visio et la page assistant).
     const firebaseConfig = window.FDD_FIREBASE_CONFIG; // clé dans fdd-config.js (projet fdd-visio)
-    firebase.initializeApp(firebaseConfig);
+    // Meme application que la console : la connexion est partagee entre console, assistant et devis.
+    const fbApp = firebase.initializeApp(firebaseConfig, 'fdd-console');
 
     let authPret = false;
     let utilisateurActuel = null;
@@ -404,8 +405,8 @@ forfaitaire de 40 € pour frais de recouvrement.</textarea>
         err.textContent = '';
         if (!mail || !mdp) { err.textContent = 'Email et mot de passe obligatoires.'; return; }
         btn.disabled = true; btn.innerText = 'Connexion…';
-        firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-          .then(function() { return firebase.auth().signInWithEmailAndPassword(mail, mdp); })
+        fbApp.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+          .then(function() { return fbApp.auth().signInWithEmailAndPassword(mail, mdp); })
           .catch(function(e) {
               err.textContent = (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential')
                   ? 'Email ou mot de passe incorrect.' : ('Connexion refusée : ' + (e.code || e.message));
@@ -418,7 +419,7 @@ forfaitaire de 40 € pour frais de recouvrement.</textarea>
         if (ev.key === 'Enter' && e && e.style.display === 'flex') seConnecter();
     });
 
-    firebase.auth().onAuthStateChanged(function(user) {
+    fbApp.auth().onAuthStateChanged(function(user) {
         authPret = true;
         utilisateurActuel = user;
         const modeClient = document.documentElement.classList.contains('mode-client-attente');
@@ -427,7 +428,7 @@ forfaitaire de 40 € pour frais de recouvrement.</textarea>
         const identifie = !!user && !user.isAnonymous;
         debloquerBoutonEnregistrer(identifie);
         if (!user && modeClient) {
-            firebase.auth().signInAnonymously().catch(function() {});
+            fbApp.auth().signInAnonymously().catch(function() {});
             return;
         }
         afficherLogin(!identifie && !modeClient);
@@ -698,7 +699,7 @@ function previsualiserNumero(type, tentative) {
         if (!authPret) { setTimeout(attendre, 150); return; }
         if (!utilisateurActuel) { numeroChamp.value = ''; return; }
         const cleCompteur = (type === 'DEVIS') ? 'devis' : 'facture';
-        firebase.firestore().collection('compteurs').doc(cleCompteur).get().then(function(doc) {
+        fbApp.firestore().collection('compteurs').doc(cleCompteur).get().then(function(doc) {
             const dernier = (doc.exists && doc.data().dernier) ? doc.data().dernier : 0;
             numeroChamp.value = formatNumero(type, dernier + 1);
         }).catch(function(err) {
@@ -720,8 +721,8 @@ function formatNumero(type, n) {
 // Incrémente le compteur ET renvoie le numéro dans la même transaction : aucun trou possible.
 function attribuerNumeroDefinitif(type) {
     const cleCompteur = (type === 'DEVIS') ? 'devis' : 'facture';
-    const ref = firebase.firestore().collection('compteurs').doc(cleCompteur);
-    return firebase.firestore().runTransaction(function(transaction) {
+    const ref = fbApp.firestore().collection('compteurs').doc(cleCompteur);
+    return fbApp.firestore().runTransaction(function(transaction) {
         return transaction.get(ref).then(function(doc) {
             const dernier = (doc.exists && doc.data().dernier) ? doc.data().dernier : 0;
             const nouveau = dernier + 1;
@@ -833,7 +834,7 @@ function sauvegarderDocument() {
             lignes: collecterLignesTable()
         };
 
-        const col = firebase.firestore().collection('documents');
+        const col = fbApp.firestore().collection('documents');
         const promesse = docIdCourant
             ? col.doc(docIdCourant).update(donnees)
             : col.add(Object.assign({}, donnees, { statut: 'en attente', creeLe: firebase.firestore.FieldValue.serverTimestamp() }))
@@ -866,7 +867,7 @@ function resynchroniserCompteurSurNumero(type, numero) {
     const valeur = parseInt(m[1], 10);
     if (isNaN(valeur)) return;
     const cleCompteur = (type === 'DEVIS') ? 'devis' : 'facture';
-    firebase.firestore().collection('compteurs').doc(cleCompteur).set({ dernier: valeur }, { merge: true }).catch(function() {});
+    fbApp.firestore().collection('compteurs').doc(cleCompteur).set({ dernier: valeur }, { merge: true }).catch(function() {});
 }
 
 let entrepriseEmailPourNotif = '';
@@ -874,7 +875,7 @@ let numeroPourNotif = '';
 let typePourNotif = '';
 
 function chargerDocumentDepuisFirestore(docId, modeSignature, modeVoir) {
-    firebase.firestore().collection('documents').doc(docId).get().then(function(doc) {
+    fbApp.firestore().collection('documents').doc(docId).get().then(function(doc) {
         if (!doc.exists) {
             afficherMessageEnregistrer('Ce document est introuvable (peut-être supprimé).', false);
             return;
@@ -1042,7 +1043,7 @@ function validerSignature() {
         return;
     }
 
-    firebase.firestore().collection('documents').doc(docIdCourant).update({
+    fbApp.firestore().collection('documents').doc(docIdCourant).update({
         signatureImage: imageDataUrl,
         statut: 'devis accepté',
         signeLe: firebase.firestore.FieldValue.serverTimestamp()
