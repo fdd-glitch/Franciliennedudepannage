@@ -1773,10 +1773,18 @@ function renderSuivi(){
     tbl.querySelectorAll('[data-sv-sup]').forEach(b => b.remove());
   }
 
-  const ajuster = () => tbl.querySelectorAll('textarea').forEach(t => { t.style.height = 'auto'; t.style.height = Math.max(38, t.scrollHeight) + 'px'; });
-  tbl.querySelectorAll('textarea').forEach(t => t.addEventListener('input', ajuster));
+  // 23/12/2026 : on mesure toutes les cases d'un coup (une par une, le navigateur recalculait tout le tableau a chaque case et se figeait)
+  const zones = [...tbl.querySelectorAll('textarea')];
+  const ajuster = (qui) => {
+    const l = qui || zones;
+    if(!tbl.offsetParent) return;
+    l.forEach(t => { t.style.height = 'auto'; });
+    const h = l.map(t => t.scrollHeight);
+    l.forEach((t, i) => { t.style.height = Math.max(38, h[i]) + 'px'; });
+  };
+  zones.forEach(t => t.addEventListener('input', () => ajuster([t])));
   // le panneau peut être encore masqué au moment du rendu : on mesure à l'affichage
-  ajuster(); requestAnimationFrame(ajuster); setTimeout(ajuster, 120);
+  requestAnimationFrame(() => ajuster());
 
   tbl.querySelectorAll('[data-ch]').forEach(el => {
     el.dataset.avant = el.value;
