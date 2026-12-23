@@ -324,6 +324,7 @@ body{font-family:'Red Hat Display',sans-serif;background:var(--ink);color:#fff;m
 .sv-table .col-devis{width:140px}
 .sv-table .col-photos{width:55px}
 .sv-table .col-sup{width:30px}
+.sv-table tr.sv-sect td,#sv-table tr.sv-sect td{background:rgba(226,37,43,.22);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.06em;padding:11px 12px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
@@ -1750,7 +1751,9 @@ function renderSuivi(){
       `<th class="${c.cls || ''}">${esc(c.t)}${c.sous ? '<small>' + esc(c.sous) + '</small>' : ''}</th>`).join('')
     + '<th class="col-sup"></th></tr>';
 
-  const lignes = liste.map(c => '<tr data-id="' + esc(c.id) + '">' + SV_COLS.map(col => {
+  // 23/12/2026 (ordre du Patron) : AlloVoisins separe du reste ; c'est la Note qui le dit (« AlloVoisins »)
+  const svAllo = c => /allo\s*-?\s*voisin/i.test(c.notes || '');
+  const svLignes = l => l.map(c => '<tr data-id="' + esc(c.id) + '">' + SV_COLS.map(col => {
       const v = esc(c[col.k] || '');
       const champ = col.long ? `<textarea data-ch="${col.k}" rows="1">${v}</textarea>`
                              : `<input type="${col.date ? 'date' : 'text'}" data-ch="${col.k}"${col.date && c.dateEstimee ? ' class="est" title="Date estimée d\'après l\'ordre de création de la fiche dans ProGBat — corrige-la si tu la connais"' : ''} value="${v}">`;
@@ -1763,6 +1766,9 @@ function renderSuivi(){
       }
       return `<td class="${col.cls || ''}">${champ}</td>`;
     }).join('') + '<td class="col-sup"><button class="sv-sup" data-sv-sup title="Retirer"><i class="fas fa-xmark"></i></button></td></tr>').join('');
+  const svDirects = liste.filter(c => !svAllo(c)), svAV = liste.filter(svAllo);
+  const svTitre = (t, l) => l.length ? '<tr class="sv-sect"><td colspan="12">' + t + ' — ' + l.length + '</td></tr>' : '';
+  const lignes = svTitre('CLIENTS DIRECTS — devis et factures', svDirects) + svLignes(svDirects) + svTitre('ALLOVOISINS', svAV) + svLignes(svAV);
 
   tbl.innerHTML = entete + (lignes || '<tr><td colspan="12" style="padding:16px;color:rgba(255,255,255,.45)">Aucun client. Clique sur « Nouveau client ».</td></tr>');
   // Postes non administrateurs : seules description, note et suivi se modifient, pas de suppression.

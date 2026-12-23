@@ -370,6 +370,7 @@ body.large .wrap{max-width:1500px}
 .sv-table th small{display:block;text-transform:none;letter-spacing:0;color:var(--orange);font-size:.66rem;font-weight:600}
 .sv-table td{border-bottom:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);padding:0;vertical-align:top}
 .sv-table td:last-child{border-right:none}
+.sv-table tr.sv-sect td{background:rgba(226,37,43,.22);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.06em;padding:11px 12px}
 .sv-table tr:hover td{background:rgba(255,255,255,.03)}
 .sv-table input,.sv-table textarea{width:100%;background:none;border:none;color:#fff;font:400 .82rem 'Red Hat Display',sans-serif;padding:9px;resize:none;overflow:hidden;min-height:38px;line-height:1.4}
 .sv-table input:focus,.sv-table textarea:focus{outline:none;background:rgba(226,37,43,.12);box-shadow:inset 0 0 0 1px var(--orange)}
@@ -3075,7 +3076,9 @@ function renderSuivi(){
       `<th class="${c.cls || ''}">${esc(c.t)}${c.sous ? '<small>' + esc(c.sous) + '</small>' : ''}</th>`).join('')
     + '<th class="col-sup"></th></tr>';
 
-  const lignes = liste.map(c => '<tr data-id="' + esc(c.id) + '">' + SV_COLS.map(col => {
+  // 23/12/2026 (ordre du Patron) : AlloVoisins separe du reste ; c'est la Note qui le dit (« AlloVoisins »)
+  const svAllo = c => /allo\s*-?\s*voisin/i.test(c.notes || '');
+  const svLignes = l => l.map(c => '<tr data-id="' + esc(c.id) + '">' + SV_COLS.map(col => {
       const v = esc(c[col.k] || '');
       const champ = col.long
         ? `<textarea data-ch="${col.k}" rows="1">${v}</textarea>`
@@ -3089,6 +3092,9 @@ function renderSuivi(){
       }
       return `<td class="${col.cls || ''}">${champ}</td>`;
     }).join('') + '<td class="col-sup"><button class="sv-sup" data-sv-sup title="Retirer du tableau"><i class="fas fa-xmark"></i></button></td></tr>').join('');
+  const svDirects = liste.filter(c => !svAllo(c)), svAV = liste.filter(svAllo);
+  const svTitre = (t, l) => l.length ? '<tr class="sv-sect"><td colspan="12">' + t + ' — ' + l.length + '</td></tr>' : '';
+  const lignes = svTitre('CLIENTS DIRECTS — devis et factures', svDirects) + svLignes(svDirects) + svTitre('ALLOVOISINS', svAV) + svLignes(svAV);
 
   tbl.innerHTML = entete + (lignes || '<tr><td colspan="12" style="padding:16px;color:rgba(255,255,255,.45)">Aucun client. Clique sur « Nouveau client ».</td></tr>');
 
