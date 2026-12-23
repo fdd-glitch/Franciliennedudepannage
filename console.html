@@ -3611,7 +3611,7 @@ function sgEcouter(){
 function sgTableau(){
   const h = $('sg-tableau');
   if(!sgDemandes.length){ h.innerHTML = '<p style="color:rgba(255,255,255,.4);font-size:.85rem">Aucune demande de signature pour l\'instant.</p>'; return; }
-  const jour = ms => ms ? new Date(ms).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}) : '';
+  const jour = ms => ms ? new Date(ms).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
   h.innerHTML = '<table><thead><tr><th>Devis</th><th>Client</th><th>Envoye</th><th>Etat</th><th></th></tr></thead><tbody>' +
     sgDemandes.map(d => {
       const ok = d.statut === 'signe';
@@ -3619,7 +3619,7 @@ function sgTableau(){
         '<td>' + (d.client || '&mdash;') + '<br><small style="color:rgba(255,255,255,.4)">' + (d.montant || '') + '</small></td>' +
         '<td>' + jour(d.creeAtMs) + '</td>' +
         '<td><span class="sg-etat ' + (ok ? 'signe' : 'attente') + '"><i class="fas fa-' + (ok ? 'check' : 'hourglass-half') + '"></i> ' +
-          (ok ? 'Signe ' + (d.signeLe ? 'le ' + new Date(d.signeLe).toLocaleDateString('fr-FR') : '') : 'En attente') + '</span>' +
+          (ok ? 'Signe ' + (d.signeLe ? 'le ' + jour(d.signeLe) : '') : 'En attente') + '</span>' +
           (ok && d.signePar ? '<br><small style="color:rgba(255,255,255,.45)">par ' + d.signePar + '</small>' : '') + '</td>' +
         '<td style="white-space:nowrap">' +
           '<button class="mini" data-sg-copier="' + d.id + '"><i class="fas fa-copy"></i> Lien</button>' +
